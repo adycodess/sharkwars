@@ -1,0 +1,1178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>SHARK WARS — Live Tracker</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Mono:wght@400;500&family=Inter:wght@400;500;600&display=swap" rel="stylesheet"/>
+<style>
+  :root {
+    --bg: #060910;
+    --surface: #0d1420;
+    --surface2: #131c2e;
+    --border: #1e2d45;
+    --accent: #e8a020;
+    --accent2: #e84040;
+    --accent3: #20c8e8;
+    --text: #e8eef8;
+    --muted: #5a7090;
+    --shark1: #e8a020;
+    --shark2: #e84040;
+    --shark3: #20c8e8;
+    --shark4: #a060e8;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Inter', sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* animated bg grid */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(232,160,32,0.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(232,160,32,0.03) 1px, transparent 1px);
+    background-size: 60px 60px;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .everything { position: relative; z-index: 1; }
+
+  /* ── HEADER ── */
+  header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 18px 32px;
+    border-bottom: 1px solid var(--border);
+    background: rgba(13,20,32,0.95);
+    backdrop-filter: blur(12px);
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+  .logo {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 2rem;
+    letter-spacing: 4px;
+    color: var(--accent);
+    text-shadow: 0 0 30px rgba(232,160,32,0.4);
+  }
+  .logo span { color: var(--text); }
+  .tagline {
+    font-size: 0.7rem;
+    color: var(--muted);
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    font-family: 'DM Mono', monospace;
+  }
+  .live-dot {
+    display: flex; align-items: center; gap: 8px;
+    font-family: 'DM Mono', monospace;
+    font-size: 0.75rem;
+    color: #20e860;
+    letter-spacing: 2px;
+  }
+  .live-dot::before {
+    content: '';
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    background: #20e860;
+    box-shadow: 0 0 12px #20e860;
+    animation: pulse 1.4s infinite;
+  }
+  @keyframes pulse {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.4; transform: scale(0.8); }
+  }
+
+  /* ── MAIN LAYOUT ── */
+  .main {
+    display: grid;
+    grid-template-columns: 1fr 340px;
+    gap: 0;
+    min-height: calc(100vh - 65px);
+  }
+
+  /* ── SHARK DISPLAY ── */
+  .shark-display {
+    padding: 32px;
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+  }
+
+  .section-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.65rem;
+    letter-spacing: 3px;
+    color: var(--muted);
+    text-transform: uppercase;
+    margin-bottom: 4px;
+  }
+
+  .sharks-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 16px;
+  }
+
+  .shark-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 24px;
+    position: relative;
+    overflow: hidden;
+    transition: transform 0.2s, box-shadow 0.2s;
+  }
+  .shark-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 3px;
+    background: var(--shark-color);
+  }
+  .shark-card.bidding {
+    animation: sharkBid 0.6s ease;
+    box-shadow: 0 0 30px var(--shark-color-glow);
+  }
+  .shark-card.war {
+    animation: warPulse 0.8s infinite alternate;
+  }
+  @keyframes sharkBid {
+    0% { transform: scale(1); }
+    30% { transform: scale(1.04); }
+    100% { transform: scale(1); }
+  }
+  @keyframes warPulse {
+    from { box-shadow: 0 0 20px rgba(232,64,64,0.3); }
+    to   { box-shadow: 0 0 50px rgba(232,64,64,0.8); }
+  }
+
+  .shark-name {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 1.5rem;
+    letter-spacing: 2px;
+    color: var(--shark-color);
+    margin-bottom: 2px;
+  }
+  .shark-role {
+    font-size: 0.7rem;
+    color: var(--muted);
+    font-family: 'DM Mono', monospace;
+    letter-spacing: 1px;
+    margin-bottom: 20px;
+  }
+
+  .coin-display {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+    margin-bottom: 16px;
+  }
+  .coin-number {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 3.5rem;
+    line-height: 1;
+    color: var(--shark-color);
+    transition: all 0.3s;
+    text-shadow: 0 0 20px var(--shark-color-glow);
+  }
+  .coin-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.7rem;
+    color: var(--muted);
+    letter-spacing: 2px;
+  }
+
+  .coin-bar-bg {
+    height: 4px;
+    background: var(--border);
+    border-radius: 2px;
+    margin-bottom: 16px;
+    overflow: hidden;
+  }
+  .coin-bar-fill {
+    height: 100%;
+    background: var(--shark-color);
+    border-radius: 2px;
+    transition: width 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+    box-shadow: 0 0 8px var(--shark-color-glow);
+  }
+
+  .shark-stats {
+    display: flex;
+    gap: 16px;
+  }
+  .stat {
+    flex: 1;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 8px 10px;
+    text-align: center;
+  }
+  .stat-val {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 1.4rem;
+    color: var(--text);
+  }
+  .stat-label {
+    font-size: 0.6rem;
+    color: var(--muted);
+    font-family: 'DM Mono', monospace;
+    letter-spacing: 1px;
+  }
+
+  .shark-acquisitions {
+    margin-top: 14px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    min-height: 28px;
+  }
+  .acq-chip {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 3px 10px;
+    font-size: 0.68rem;
+    color: var(--text);
+    font-family: 'DM Mono', monospace;
+    animation: chipIn 0.3s ease;
+  }
+  @keyframes chipIn {
+    from { transform: scale(0.7); opacity: 0; }
+    to   { transform: scale(1); opacity: 1; }
+  }
+
+  /* ── SHARK WAR BANNER ── */
+  .war-banner {
+    background: linear-gradient(135deg, rgba(232,64,64,0.15), rgba(232,160,32,0.15));
+    border: 1px solid var(--accent2);
+    border-radius: 12px;
+    padding: 20px 24px;
+    display: none;
+    align-items: center;
+    gap: 16px;
+    animation: bannerPop 0.4s ease;
+  }
+  .war-banner.active { display: flex; }
+  @keyframes bannerPop {
+    from { transform: translateY(-10px); opacity: 0; }
+    to   { transform: translateY(0); opacity: 1; }
+  }
+  .war-icon {
+    font-size: 2rem;
+    animation: spin 1s linear infinite;
+  }
+  @keyframes spin {
+    from { transform: rotate(0deg); }
+    to   { transform: rotate(360deg); }
+  }
+  .war-text h3 {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 1.4rem;
+    letter-spacing: 3px;
+    color: var(--accent2);
+  }
+  .war-text p {
+    font-size: 0.75rem;
+    color: var(--muted);
+    font-family: 'DM Mono', monospace;
+  }
+
+  /* ── LOG ── */
+  .log-section {
+    margin-top: 8px;
+  }
+  .log-list {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 16px;
+    max-height: 200px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .log-list::-webkit-scrollbar { width: 4px; }
+  .log-list::-webkit-scrollbar-track { background: transparent; }
+  .log-list::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
+
+  .log-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-family: 'DM Mono', monospace;
+    font-size: 0.72rem;
+    color: var(--muted);
+    padding: 6px 0;
+    border-bottom: 1px solid rgba(30,45,69,0.5);
+    animation: logIn 0.3s ease;
+  }
+  @keyframes logIn {
+    from { opacity: 0; transform: translateX(-8px); }
+    to   { opacity: 1; transform: translateX(0); }
+  }
+  .log-item:last-child { border-bottom: none; }
+  .log-dot {
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+  .log-item.war .log-dot { background: var(--accent2); box-shadow: 0 0 6px var(--accent2); }
+  .log-item.bid .log-dot { background: var(--accent); }
+  .log-item.acquire .log-dot { background: #20e860; }
+  .log-item.undo .log-dot { background: var(--muted); }
+  .log-time { color: #2a4060; }
+
+  /* ── CONTROL PANEL ── */
+  .control-panel {
+    background: var(--surface);
+    border-left: 1px solid var(--border);
+    padding: 28px 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+    overflow-y: auto;
+  }
+
+  .panel-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 1.2rem;
+    letter-spacing: 3px;
+    color: var(--muted);
+  }
+
+  .form-group { display: flex; flex-direction: column; gap: 8px; }
+  .form-group label {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.65rem;
+    letter-spacing: 2px;
+    color: var(--muted);
+    text-transform: uppercase;
+  }
+  .form-group input, .form-group select {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px 14px;
+    color: var(--text);
+    font-family: 'DM Mono', monospace;
+    font-size: 0.85rem;
+    outline: none;
+    transition: border-color 0.2s;
+    width: 100%;
+  }
+  .form-group input:focus, .form-group select:focus {
+    border-color: var(--accent);
+  }
+  .form-group select option { background: var(--surface); }
+
+  .btn {
+    padding: 12px 16px;
+    border-radius: 8px;
+    border: none;
+    cursor: pointer;
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 1rem;
+    letter-spacing: 2px;
+    transition: all 0.2s;
+    width: 100%;
+  }
+  .btn-primary {
+    background: var(--accent);
+    color: var(--bg);
+  }
+  .btn-primary:hover { background: #f0b030; transform: translateY(-1px); box-shadow: 0 4px 20px rgba(232,160,32,0.3); }
+  .btn-primary:active { transform: translateY(0); }
+  .btn-danger {
+    background: transparent;
+    border: 1px solid var(--accent2);
+    color: var(--accent2);
+  }
+  .btn-danger:hover { background: rgba(232,64,64,0.1); }
+  .btn-secondary {
+    background: transparent;
+    border: 1px solid var(--border);
+    color: var(--muted);
+  }
+  .btn-secondary:hover { border-color: var(--text); color: var(--text); }
+
+  .divider {
+    height: 1px;
+    background: var(--border);
+  }
+
+  /* Acquire section */
+  .acquire-section { display: flex; flex-direction: column; gap: 8px; }
+
+  /* Settings section */
+  .settings-section { display: flex; flex-direction: column; gap: 10px; }
+  .setting-row {
+    display: flex; align-items: center; justify-content: space-between;
+    font-size: 0.75rem; color: var(--muted); font-family: 'DM Mono', monospace;
+  }
+  .setting-row input[type=number] {
+    width: 70px; text-align: center;
+    background: var(--bg); border: 1px solid var(--border);
+    border-radius: 6px; padding: 6px; color: var(--text);
+    font-family: 'DM Mono', monospace; font-size: 0.8rem; outline: none;
+  }
+
+  /* Shark name editor */
+  .name-editor { display: flex; flex-direction: column; gap: 8px; }
+  .name-row {
+    display: flex; gap: 8px; align-items: center;
+  }
+  .name-row input {
+    flex: 1;
+    background: var(--bg); border: 1px solid var(--border);
+    border-radius: 6px; padding: 7px 10px; color: var(--text);
+    font-family: 'DM Mono', monospace; font-size: 0.78rem; outline: none;
+  }
+  .name-row input:focus { border-color: var(--accent); }
+  .color-dot {
+    width: 12px; height: 12px; border-radius: 50%; flex-shrink: 0;
+  }
+
+  /* Team pitch tracker */
+  .current-team {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 14px;
+  }
+  .current-team-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.6rem;
+    color: var(--muted);
+    letter-spacing: 2px;
+    margin-bottom: 6px;
+  }
+  .current-team-name {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 1.3rem;
+    letter-spacing: 2px;
+    color: var(--accent3);
+  }
+
+  /* Toast */
+  #toast {
+    position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%);
+    background: var(--surface2); border: 1px solid var(--border);
+    border-radius: 8px; padding: 12px 20px;
+    font-family: 'DM Mono', monospace; font-size: 0.8rem; color: var(--text);
+    opacity: 0; pointer-events: none;
+    transition: opacity 0.3s;
+    z-index: 999;
+  }
+  #toast.show { opacity: 1; }
+
+  /* ── TEAM LEADERBOARD ── */
+  .team-leaderboard {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    overflow: hidden;
+  }
+  .team-lb-header {
+    display: grid;
+    grid-template-columns: 28px 1fr 110px 130px 90px;
+    gap: 0;
+    padding: 10px 16px;
+    background: var(--surface2);
+    border-bottom: 1px solid var(--border);
+  }
+  .team-lb-header span {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.6rem;
+    letter-spacing: 2px;
+    color: var(--muted);
+    text-transform: uppercase;
+  }
+  .team-lb-row {
+    display: grid;
+    grid-template-columns: 28px 1fr 110px 130px 90px;
+    gap: 0;
+    padding: 10px 16px;
+    border-bottom: 1px solid rgba(30,45,69,0.4);
+    align-items: center;
+    transition: background 0.2s;
+    animation: rowIn 0.35s ease;
+  }
+  @keyframes rowIn {
+    from { opacity: 0; transform: translateX(-12px); }
+    to   { opacity: 1; transform: translateX(0); }
+  }
+  .team-lb-row:last-child { border-bottom: none; }
+  .team-lb-row:hover { background: var(--surface2); }
+  .team-rank {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 1rem;
+    color: var(--muted);
+  }
+  .team-rank.gold   { color: #e8c020; text-shadow: 0 0 10px rgba(232,192,32,0.5); }
+  .team-rank.silver { color: #a0b8d0; }
+  .team-rank.bronze { color: #c87840; }
+  .team-lb-name {
+    font-size: 0.85rem;
+    color: var(--text);
+    font-weight: 600;
+  }
+  .team-lb-name.pitching {
+    color: var(--accent3);
+  }
+  .team-coins-bar-wrap {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .team-coins-val {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 1.1rem;
+    color: var(--accent);
+    min-width: 28px;
+    text-align: right;
+  }
+  .team-bar-bg {
+    flex: 1;
+    height: 4px;
+    background: var(--border);
+    border-radius: 2px;
+    overflow: hidden;
+  }
+  .team-bar-fill {
+    height: 100%;
+    background: var(--accent);
+    border-radius: 2px;
+    transition: width 0.5s cubic-bezier(0.4,0,0.2,1);
+    box-shadow: 0 0 6px rgba(232,160,32,0.4);
+  }
+  .team-acquired-by {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.68rem;
+    padding: 3px 8px;
+    border-radius: 20px;
+    display: inline-block;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 120px;
+  }
+  .team-acquired-by.acquired {
+    background: rgba(32,200,92,0.12);
+    color: #20c860;
+    border: 1px solid rgba(32,200,92,0.25);
+  }
+  .team-acquired-by.unacquired {
+    background: rgba(90,112,144,0.15);
+    color: var(--muted);
+    border: 1px solid var(--border);
+  }
+  .team-acquired-by.pitching-now {
+    background: rgba(32,200,232,0.12);
+    color: var(--accent3);
+    border: 1px solid rgba(32,200,232,0.25);
+    animation: pulse2 1.2s infinite;
+  }
+  @keyframes pulse2 {
+    0%,100% { opacity: 1; } 50% { opacity: 0.5; }
+  }
+  .team-wars-count {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.72rem;
+    color: var(--muted);
+    text-align: center;
+  }
+  .team-wars-count.has-wars {
+    color: var(--accent2);
+    font-weight: 500;
+  }
+  .lb-empty {
+    padding: 24px;
+    text-align: center;
+    font-family: 'DM Mono', monospace;
+    font-size: 0.72rem;
+    color: var(--muted);
+  }
+
+  /* Fullscreen display mode */
+  .display-mode .control-panel { display: none; }
+  .display-mode .main { grid-template-columns: 1fr; }
+  .display-mode .shark-card { padding: 32px; }
+  .display-mode .coin-number { font-size: 5rem; }
+  .display-mode .shark-name { font-size: 2rem; }
+
+  /* responsive */
+  @media (max-width: 900px) {
+    .main { grid-template-columns: 1fr; }
+    .control-panel { border-left: none; border-top: 1px solid var(--border); }
+  }
+</style>
+</head>
+<body>
+<div class="everything">
+
+<header>
+  <div>
+    <div class="logo">SHARK<span> WARS</span></div>
+    <div class="tagline">Paradox'26 · Live Coin Tracker</div>
+  </div>
+  <div style="display:flex;align-items:center;gap:20px;">
+    <div id="currentTeamHeader" style="text-align:right;">
+      <div style="font-size:0.6rem;color:var(--muted);font-family:'DM Mono',monospace;letter-spacing:2px;">NOW PITCHING</div>
+      <div id="headerTeamName" style="font-family:'Bebas Neue',sans-serif;font-size:1.1rem;letter-spacing:2px;color:var(--accent3);">—</div>
+    </div>
+    <div class="live-dot">LIVE</div>
+  </div>
+</header>
+
+<div class="main">
+  <!-- ── LEFT: DISPLAY ── -->
+  <div class="shark-display">
+
+    <div class="war-banner" id="warBanner">
+      <div class="war-icon">⚔️</div>
+      <div class="war-text">
+        <h3>SHARK WAR TRIGGERED</h3>
+        <p id="warDesc">Multiple Sharks bidding — 90 seconds on the clock</p>
+      </div>
+    </div>
+
+    <div>
+      <div class="section-label">Shark Standings</div>
+      <div class="sharks-grid" id="sharksGrid"></div>
+    </div>
+
+    <!-- TEAM LEADERBOARD -->
+    <div>
+      <div class="section-label" style="margin-bottom:10px;">Team Leaderboard — Coins Attracted</div>
+      <div class="team-leaderboard">
+        <div class="team-lb-header">
+          <span>#</span>
+          <span>Team</span>
+          <span>Coins Attracted</span>
+          <span>Acquired By</span>
+          <span style="text-align:center;">Wars</span>
+        </div>
+        <div id="teamLeaderboard"><div class="lb-empty">No teams have pitched yet</div></div>
+      </div>
+    </div>
+
+    <div class="log-section">
+      <div class="section-label">Event Log</div>
+      <div class="log-list" id="logList">
+        <div class="log-item" style="color:var(--muted);font-family:'DM Mono',monospace;font-size:0.72rem;">
+          <span class="log-dot" style="background:var(--muted)"></span>
+          <span>Waiting for event to begin...</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── RIGHT: CONTROLS ── -->
+  <div class="control-panel">
+    <div class="panel-title">Control Panel</div>
+
+    <!-- Current team -->
+    <div>
+      <div class="section-label">Current Pitcher</div>
+      <div class="current-team">
+        <div class="current-team-label">Team on Stage</div>
+        <div class="current-team-name" id="currentTeamDisplay">—</div>
+      </div>
+      <div style="margin-top:8px;display:flex;gap:8px;">
+        <input type="text" id="teamNameInput" placeholder="Enter team name..." style="flex:1;background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:9px 12px;color:var(--text);font-family:'DM Mono',monospace;font-size:0.82rem;outline:none;">
+        <button class="btn btn-secondary" style="width:auto;padding:9px 14px;font-size:0.8rem;" onclick="setTeam()">SET</button>
+      </div>
+    </div>
+
+    <div class="divider"></div>
+
+    <!-- Bid -->
+    <div>
+      <div class="section-label">Place a Bid</div>
+      <div style="display:flex;flex-direction:column;gap:10px;">
+        <div class="form-group">
+          <label>Shark</label>
+          <select id="bidShark"></select>
+        </div>
+        <div class="form-group">
+          <label>Coins to Bid</label>
+          <input type="number" id="bidAmount" min="5" max="100" value="10" placeholder="Min 5 coins">
+        </div>
+        <button class="btn btn-primary" onclick="placeBid()">DROP COINS</button>
+      </div>
+    </div>
+
+    <div class="divider"></div>
+
+    <!-- Acquire -->
+    <div class="acquire-section">
+      <div class="section-label">Confirm Acquisition</div>
+      <div class="form-group">
+        <label>Shark Gets the Deal</label>
+        <select id="acquireShark"></select>
+      </div>
+      <button class="btn btn-primary" style="background:var(--accent3);color:var(--bg);" onclick="confirmAcquisition()">CONFIRM DEAL ✓</button>
+      <button class="btn btn-secondary" onclick="clearBids()">CLEAR ALL BIDS</button>
+    </div>
+
+    <div class="divider"></div>
+
+    <!-- Undo -->
+    <div>
+      <div class="section-label">Corrections</div>
+      <button class="btn btn-danger" onclick="undoLast()">UNDO LAST ACTION</button>
+    </div>
+
+    <div class="divider"></div>
+
+    <!-- Shark names -->
+    <div>
+      <div class="section-label">Shark Names</div>
+      <div class="name-editor" id="nameEditor"></div>
+      <button class="btn btn-secondary" style="margin-top:8px;" onclick="applyNames()">APPLY NAMES</button>
+    </div>
+
+    <div class="divider"></div>
+
+    <!-- Settings -->
+    <div class="settings-section">
+      <div class="section-label">Settings</div>
+      <div class="setting-row">
+        <span>Starting Coins</span>
+        <input type="number" id="startCoins" value="100" min="10" max="500">
+      </div>
+      <div class="setting-row">
+        <span>Number of Sharks</span>
+        <select id="sharkCount" onchange="updateSharkCount()" style="width:70px;background:var(--bg);border:1px solid var(--border);border-radius:6px;padding:6px;color:var(--text);font-family:'DM Mono',monospace;font-size:0.8rem;outline:none;">
+          <option value="3">3</option>
+          <option value="4" selected>4</option>
+        </select>
+      </div>
+      <button class="btn btn-danger" onclick="resetEvent()">RESET EVENT</button>
+      <button class="btn btn-secondary" onclick="toggleDisplayMode()">TOGGLE DISPLAY MODE</button>
+    </div>
+
+  </div>
+</div>
+
+</div>
+<div id="toast"></div>
+
+<script>
+// ── STATE ──
+const SHARK_COLORS = [
+  { color: 'var(--shark1)', hex: '#e8a020', glow: 'rgba(232,160,32,0.4)' },
+  { color: 'var(--shark2)', hex: '#e84040', glow: 'rgba(232,64,64,0.4)' },
+  { color: 'var(--shark3)', hex: '#20c8e8', glow: 'rgba(32,200,232,0.4)' },
+  { color: 'var(--shark4)', hex: '#a060e8', glow: 'rgba(160,96,232,0.4)' },
+];
+
+let state = {
+  sharks: [],
+  currentTeam: '—',
+  log: [],
+  history: [],
+  activeBids: {},
+  teams: [],       // { name, coinsAttracted, acquiredBy (shark name or null), wars }
+  displayMode: false,
+};
+
+function defaultSharks(count, startCoins) {
+  const names = ['Shark 1', 'Shark 2', 'Shark 3', 'Shark 4'];
+  const roles = ['Lead Shark', 'Investor', 'Industry Expert', 'Strategist'];
+  return Array.from({ length: count }, (_, i) => ({
+    name: names[i],
+    role: roles[i],
+    coins: startCoins,
+    acquisitions: [],
+    portfolioScore: 0,
+    warsWon: 0,
+  }));
+}
+
+function init() {
+  const count = parseInt(document.getElementById('sharkCount').value);
+  const coins = parseInt(document.getElementById('startCoins').value);
+  state.sharks = defaultSharks(count, coins);
+  state.currentTeam = '—';
+  state.log = [];
+  state.history = [];
+  state.activeBids = {};
+  state.teams = [];
+  render();
+  buildNameEditor();
+  populateSelects();
+}
+
+// ── RENDER ──
+function render() {
+  renderSharks();
+  renderWarBanner();
+  renderTeamLeaderboard();
+  populateSelects();
+  document.getElementById('currentTeamDisplay').textContent = state.currentTeam;
+  document.getElementById('headerTeamName').textContent = state.currentTeam;
+}
+
+function renderSharks() {
+  const grid = document.getElementById('sharksGrid');
+  const startCoins = parseInt(document.getElementById('startCoins').value) || 100;
+  grid.innerHTML = '';
+
+  state.sharks.forEach((shark, i) => {
+    const c = SHARK_COLORS[i % SHARK_COLORS.length];
+    const pct = Math.max(0, (shark.coins / startCoins) * 100);
+    const hasBid = state.activeBids[i] !== undefined;
+    const isWar = Object.keys(state.activeBids).length >= 2;
+
+    const card = document.createElement('div');
+    card.className = 'shark-card' + (hasBid && isWar ? ' war' : hasBid ? ' bidding' : '');
+    card.style.setProperty('--shark-color', c.color);
+    card.style.setProperty('--shark-color-glow', c.glow);
+
+    const acqHtml = shark.acquisitions.length
+      ? shark.acquisitions.map(a => `<span class="acq-chip">${a}</span>`).join('')
+      : `<span style="font-size:0.65rem;color:var(--muted);font-family:'DM Mono',monospace;">No acquisitions yet</span>`;
+
+    const bidBadge = hasBid
+      ? `<div style="position:absolute;top:14px;right:14px;background:${c.hex};color:#060910;border-radius:20px;padding:3px 10px;font-family:'Bebas Neue',sans-serif;font-size:0.9rem;letter-spacing:1px;">BID: ${state.activeBids[i]}</div>`
+      : '';
+
+    card.innerHTML = `
+      ${bidBadge}
+      <div class="shark-name">${shark.name}</div>
+      <div class="shark-role">${shark.role}</div>
+      <div class="coin-display">
+        <div class="coin-number">${shark.coins}</div>
+        <div class="coin-label">COINS<br>LEFT</div>
+      </div>
+      <div class="coin-bar-bg">
+        <div class="coin-bar-fill" style="width:${pct}%;background:${c.hex};box-shadow:0 0 8px ${c.glow};"></div>
+      </div>
+      <div class="shark-stats">
+        <div class="stat">
+          <div class="stat-val">${shark.acquisitions.length}</div>
+          <div class="stat-label">Deals</div>
+        </div>
+        <div class="stat">
+          <div class="stat-val">${shark.portfolioScore}</div>
+          <div class="stat-label">Portfolio</div>
+        </div>
+        <div class="stat">
+          <div class="stat-val">${shark.warsWon}</div>
+          <div class="stat-label">Wars Won</div>
+        </div>
+      </div>
+      <div class="shark-acquisitions">${acqHtml}</div>
+    `;
+    grid.appendChild(card);
+  });
+}
+
+function renderWarBanner() {
+  const banner = document.getElementById('warBanner');
+  const bidders = Object.keys(state.activeBids);
+  if (bidders.length >= 2) {
+    banner.classList.add('active');
+    const names = bidders.map(i => state.sharks[i].name).join(' vs ');
+    document.getElementById('warDesc').textContent = `${names} — 90 seconds on the clock!`;
+  } else {
+    banner.classList.remove('active');
+  }
+}
+
+function renderTeamLeaderboard() {
+  const container = document.getElementById('teamLeaderboard');
+  if (!container) return;
+
+  // Build list: pitched teams sorted by coins attracted desc
+  // Also show currently pitching team at top if not yet in list
+  let rows = [...state.teams];
+
+  // If current team is pitching and has active bids, show live coins attracted
+  const liveCoins = Object.values(state.activeBids).reduce((a, b) => a + b, 0);
+  const existingIdx = rows.findIndex(t => t.name === state.currentTeam);
+
+  if (state.currentTeam !== '—') {
+    if (existingIdx === -1) {
+      // Team is pitching now, not yet in list
+      rows.unshift({ name: state.currentTeam, coinsAttracted: liveCoins, acquiredBy: null, wars: Object.keys(state.activeBids).length >= 2 ? 1 : 0, pitching: true });
+    } else {
+      // Update live coins for current team
+      rows[existingIdx] = { ...rows[existingIdx], coinsAttracted: rows[existingIdx].coinsAttracted + liveCoins, pitching: true };
+    }
+  }
+
+  // Sort by coins attracted descending, but keep pitching team highlighted
+  const pitchingRow = rows.find(r => r.pitching);
+  const otherRows = rows.filter(r => !r.pitching).sort((a, b) => b.coinsAttracted - a.coinsAttracted);
+  const sorted = pitchingRow ? [pitchingRow, ...otherRows] : otherRows;
+
+  if (sorted.length === 0) {
+    container.innerHTML = '<div class="lb-empty">No teams have pitched yet</div>';
+    return;
+  }
+
+  // Max coins for bar scaling
+  const maxCoins = Math.max(...sorted.map(t => t.coinsAttracted), 1);
+  const rankColors = ['gold', 'silver', 'bronze'];
+
+  // Rank by coins (excluding currently pitching)
+  const ranked = [...otherRows].sort((a,b) => b.coinsAttracted - a.coinsAttracted);
+
+  container.innerHTML = sorted.map((team, i) => {
+    const rank = team.pitching ? '—' : ranked.indexOf(team) + 1;
+    const rankClass = rankColors[rank - 1] || '';
+    const barPct = maxCoins > 0 ? Math.round((team.coinsAttracted / maxCoins) * 100) : 0;
+
+    const acquiredHtml = team.pitching
+      ? `<span class="team-acquired-by pitching-now">PITCHING NOW</span>`
+      : team.acquiredBy
+        ? `<span class="team-acquired-by acquired" title="${team.acquiredBy}">${team.acquiredBy}</span>`
+        : `<span class="team-acquired-by unacquired">Unacquired</span>`;
+
+    const warsHtml = `<div class="team-wars-count ${team.wars > 0 ? 'has-wars' : ''}">${team.wars > 0 ? '⚔️ ' + team.wars : '—'}</div>`;
+
+    return `
+      <div class="team-lb-row">
+        <div class="team-rank ${rankClass}">${rank}</div>
+        <div class="team-lb-name ${team.pitching ? 'pitching' : ''}">${team.name}</div>
+        <div class="team-coins-bar-wrap">
+          <div class="team-coins-val">${team.coinsAttracted}</div>
+          <div class="team-bar-bg"><div class="team-bar-fill" style="width:${barPct}%"></div></div>
+        </div>
+        ${acquiredHtml}
+        ${warsHtml}
+      </div>
+    `;
+  }).join('');
+}
+
+function renderLog() {
+  const list = document.getElementById('logList');
+  if (state.log.length === 0) return;
+  list.innerHTML = [...state.log].reverse().map(entry => `
+    <div class="log-item ${entry.type}">
+      <span class="log-dot"></span>
+      <span class="log-time">${entry.time}</span>
+      <span>${entry.msg}</span>
+    </div>
+  `).join('');
+}
+
+// ── CONTROLS ──
+function setTeam() {
+  const val = document.getElementById('teamNameInput').value.trim();
+  if (!val) return;
+  saveHistory();
+  state.currentTeam = val;
+  state.activeBids = {};
+  document.getElementById('teamNameInput').value = '';
+  addLog('bid', `Now pitching: ${val}`);
+  render();
+  toast(`Team set: ${val}`);
+}
+
+function placeBid() {
+  const si = parseInt(document.getElementById('bidShark').value);
+  const amt = parseInt(document.getElementById('bidAmount').value);
+  if (isNaN(si) || isNaN(amt) || amt < 1) { toast('Enter a valid bid amount'); return; }
+  if (state.sharks[si].coins < amt) { toast(`${state.sharks[si].name} doesn't have enough coins!`); return; }
+
+  saveHistory();
+  state.activeBids[si] = (state.activeBids[si] || 0) + amt;
+
+  const isWar = Object.keys(state.activeBids).length >= 2;
+  addLog(isWar ? 'war' : 'bid',
+    isWar
+      ? `⚔️ SHARK WAR — ${state.sharks[si].name} bids ${amt} coins on ${state.currentTeam}`
+      : `${state.sharks[si].name} bids ${amt} coins on ${state.currentTeam}`
+  );
+  render();
+  if (isWar) toast('⚔️ SHARK WAR TRIGGERED!');
+}
+
+function confirmAcquisition() {
+  const si = parseInt(document.getElementById('acquireShark').value);
+  if (isNaN(si)) { toast('Select a Shark'); return; }
+  if (state.currentTeam === '—') { toast('Set the current team first'); return; }
+
+  saveHistory();
+
+  const totalBid = Object.values(state.activeBids).reduce((a, b) => a + b, 0);
+  const isWar = Object.keys(state.activeBids).length >= 2;
+
+  // deduct coins from all bidding Sharks
+  Object.entries(state.activeBids).forEach(([idx, amt]) => {
+    state.sharks[parseInt(idx)].coins -= amt;
+  });
+
+  // war win bonus
+  if (isWar) state.sharks[si].warsWon += 1;
+
+  state.sharks[si].acquisitions.push(state.currentTeam);
+
+  // record in team leaderboard
+  const existing = state.teams.findIndex(t => t.name === state.currentTeam);
+  if (existing >= 0) {
+    state.teams[existing].coinsAttracted += totalBid;
+    state.teams[existing].acquiredBy = state.sharks[si].name;
+    if (isWar) state.teams[existing].wars += 1;
+  } else {
+    state.teams.push({ name: state.currentTeam, coinsAttracted: totalBid, acquiredBy: state.sharks[si].name, wars: isWar ? 1 : 0, pitching: false });
+  }
+
+  state.activeBids = {};
+
+  addLog('acquire', `✓ ${state.sharks[si].name} acquired ${state.currentTeam} for ${totalBid} coins`);
+  render();
+  toast(`Deal confirmed — ${state.sharks[si].name} gets ${state.currentTeam}`);
+}
+
+function clearBids() {
+  saveHistory();
+  const totalBid = Object.values(state.activeBids).reduce((a, b) => a + b, 0);
+  const isWar = Object.keys(state.activeBids).length >= 2;
+
+  // If team had bids but was rejected/cleared, still record coins attracted
+  if (state.currentTeam !== '—' && totalBid > 0) {
+    const existing = state.teams.findIndex(t => t.name === state.currentTeam);
+    if (existing >= 0) {
+      state.teams[existing].coinsAttracted += totalBid;
+      if (isWar) state.teams[existing].wars += 1;
+    } else {
+      state.teams.push({ name: state.currentTeam, coinsAttracted: totalBid, acquiredBy: null, wars: isWar ? 1 : 0, pitching: false });
+    }
+  } else if (state.currentTeam !== '—') {
+    // Team pitched, got zero bids
+    const existing = state.teams.findIndex(t => t.name === state.currentTeam);
+    if (existing < 0) {
+      state.teams.push({ name: state.currentTeam, coinsAttracted: 0, acquiredBy: null, wars: 0, pitching: false });
+    }
+  }
+
+  state.activeBids = {};
+  addLog('undo', `No deal — ${state.currentTeam} (${totalBid} coins attracted)`);
+  render();
+  toast('Bids cleared — team recorded as unacquired');
+}
+
+function undoLast() {
+  if (state.history.length === 0) { toast('Nothing to undo'); return; }
+  const prev = state.history.pop();
+  state.sharks = prev.sharks;
+  state.currentTeam = prev.currentTeam;
+  state.activeBids = prev.activeBids;
+  state.log = prev.log;
+  state.teams = prev.teams;
+  render();
+  renderLog();
+  toast('Undone');
+}
+
+function resetEvent() {
+  if (!confirm('Reset the entire event? All data will be cleared.')) return;
+  init();
+  toast('Event reset');
+}
+
+function toggleDisplayMode() {
+  state.displayMode = !state.displayMode;
+  document.body.classList.toggle('display-mode', state.displayMode);
+  toast(state.displayMode ? 'Display mode ON — hide browser chrome and project' : 'Display mode OFF');
+}
+
+function updateSharkCount() {
+  if (confirm('Changing shark count will reset the event. Continue?')) {
+    init();
+  }
+}
+
+// ── NAME EDITOR ──
+function buildNameEditor() {
+  const ed = document.getElementById('nameEditor');
+  ed.innerHTML = state.sharks.map((s, i) => {
+    const c = SHARK_COLORS[i % SHARK_COLORS.length];
+    return `
+      <div class="name-row">
+        <div class="color-dot" style="background:${c.hex}"></div>
+        <input type="text" id="nameInput${i}" value="${s.name}" placeholder="Shark ${i+1} name">
+      </div>
+    `;
+  }).join('');
+}
+
+function applyNames() {
+  state.sharks.forEach((s, i) => {
+    const inp = document.getElementById(`nameInput${i}`);
+    if (inp) s.name = inp.value.trim() || s.name;
+  });
+  render();
+  toast('Names updated');
+}
+
+// ── SELECTS ──
+function populateSelects() {
+  ['bidShark', 'acquireShark'].forEach(id => {
+    const sel = document.getElementById(id);
+    const cur = sel.value;
+    sel.innerHTML = state.sharks.map((s, i) =>
+      `<option value="${i}">${s.name} (${s.coins} coins)</option>`
+    ).join('');
+    if (cur) sel.value = cur;
+  });
+}
+
+// ── HELPERS ──
+function saveHistory() {
+  state.history.push({
+    sharks: JSON.parse(JSON.stringify(state.sharks)),
+    currentTeam: state.currentTeam,
+    activeBids: { ...state.activeBids },
+    log: [...state.log],
+    teams: JSON.parse(JSON.stringify(state.teams)),
+  });
+  if (state.history.length > 30) state.history.shift();
+}
+
+function addLog(type, msg) {
+  const now = new Date();
+  const time = `${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}`;
+  state.log.push({ type, msg, time });
+  renderLog();
+}
+
+function toast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2200);
+}
+
+// ── KEYBOARD SHORTCUTS ──
+document.addEventListener('keydown', e => {
+  if (e.key === 'Enter' && document.activeElement.id === 'teamNameInput') setTeam();
+  if (e.key === 'F' && e.ctrlKey) { e.preventDefault(); toggleDisplayMode(); }
+});
+
+// ── BOOT ──
+init();
+</script>
+</body>
+</html>
